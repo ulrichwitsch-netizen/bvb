@@ -76,6 +76,8 @@
   <div class="infos">
     <div>Anpfiff: <b id="anpfiff"></b></div>
     <div>Ort: <b id="ort"></b></div>
+    <div>TV: <b id="tv"></b></div>
+    <div>Schiedsrichter: <b id="schiri"></b></div>
   </div>
   <p class="hinweis" id="hinweis"></p>
   <p class="titel" id="titel">Countdown bis zum Anpfiff</p>
@@ -93,7 +95,7 @@
     <button class="alle" id="alle">Ganzen Spielplan zeigen</button>
   </section>
 </main>
-<footer>Inoffizielle Fanseite von Uli · keine Verbindung zu Borussia Dortmund · Spielplan nach kicker.de, Stand 9.12.2026 · alle Angaben ohne Gewähr</footer>
+<footer>Inoffizielle Fanseite von Uli · keine Verbindung zu Borussia Dortmund · Spielplan nach kicker.de, Stand 9.12.2026 · TV & Schiedsrichter nach UEFA, DFB und Senderangaben · alle Angaben ohne Gewähr</footer>
 <script>
   // Spielplan 2026/27 – Zeiten in deutscher Zeit. fix:false = Anstoßzeit noch nicht terminiert
   const SPIELE = [
@@ -125,6 +127,22 @@
   ].map(([zeit, fix, wett, heim, gast, runde]) => ({ zeit: new Date(zeit).getTime(), fix, wett, heim, gast, runde }));
 
   const WETTBEWERB = { BL: "Bundesliga", CL: "Champions League" };
+  // Sender & Schiedsrichter – von Hand nachtragen, sobald bekannt (Schlüssel = Spieldatum)
+  const DETAILS = {
+    "09.12.2026": { tv: "DAZN", schiri: "Michael Oliver (England)" },
+    "12.12.2026": { tv: "Sky · Konferenz bei DAZN" }
+  };
+
+  // Ohne Eintrag: Sender nach der Rechteverteilung ableiten
+  function tvRegel(s) {
+    if (!s.fix) return "steht noch nicht fest";
+    const wt = fmt(s.zeit, { weekday: "short" });
+    const uhr = fmt(s.zeit, { hour: "2-digit", minute: "2-digit" });
+    if (s.wett === "CL") return wt.startsWith("Mi") ? "DAZN" : "DAZN oder Prime Video";
+    if (wt.startsWith("So")) return "DAZN (voraussichtlich)";
+    if (wt.startsWith("Fr") || (wt.startsWith("Sa") && (uhr === "15:30" || uhr === "18:30"))) return "Sky (voraussichtlich)";
+    return "noch offen";
+  }
   const SPIELDAUER = 115 * 60 * 1000;
   const BVB = "Borussia Dortmund";
   const TZ = "Europe/Berlin";
@@ -152,6 +170,9 @@
     el("gast").innerHTML = `${s.gast}<small>Gast</small>`;
     el("anpfiff").textContent = s.fix ? `${fmt(s.zeit, { weekday: "short", day: "2-digit", month: "2-digit" })}, ${fmt(s.zeit, { hour: "2-digit", minute: "2-digit" })} Uhr` : `${fmt(s.zeit, { weekday: "short", day: "2-digit", month: "2-digit" })}, Uhrzeit offen`;
     el("ort").textContent = heimspiel ? "Signal Iduna Park" : `Auswärts bei ${s.heim}`;
+    const d = DETAILS[tag(s.zeit)] || {};
+    el("tv").textContent = d.tv || tvRegel(s);
+    el("schiri").textContent = d.schiri || "noch nicht bekannt";
     el("hinweis").textContent = s.fix ? "" : `Die Anstoßzeit ist noch nicht festgelegt. Der Countdown rechnet vorläufig mit ${fmt(s.zeit, { hour: "2-digit", minute: "2-digit" })} Uhr.`;
   }
 
