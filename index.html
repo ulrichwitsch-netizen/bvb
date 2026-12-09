@@ -57,6 +57,9 @@
   .alle { display:block; margin:14px auto 0; background:none; border:2px solid var(--gelb); color:var(--gelb);
     font:inherit; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; padding:8px 18px; border-radius:30px; cursor:pointer; }
   .alle:hover { background:var(--gelb); color:var(--schwarz); }
+  .stadion { display:none; margin:4px auto 0; padding:8px 20px; border-radius:30px; background:var(--gelb); color:var(--schwarz);
+    font-size:.85rem; letter-spacing:.15em; text-transform:uppercase; }
+  .plan li .dabei { color:var(--gelb); font-weight:700; }
   footer { margin-top:auto; padding:24px 10px; font-family:Arial,sans-serif; font-size:.75rem; color:#888; text-align:center; }
   @media (max-width:560px) { .plan li { grid-template-columns:1fr; gap:2px; } .plan li .wett { text-align:left; } }
   @media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; } }
@@ -79,6 +82,7 @@
     <div>TV: <b id="tv"></b></div>
     <div>Schiedsrichter: <b id="schiri"></b></div>
   </div>
+  <div class="stadion" id="stadion">🏟️ Ich bin live im Stadion dabei!</div>
   <p class="hinweis" id="hinweis"></p>
   <p class="titel" id="titel">Countdown bis zum Anpfiff</p>
   <div class="countdown" id="countdown">
@@ -127,10 +131,12 @@
   ].map(([zeit, fix, wett, heim, gast, runde]) => ({ zeit: new Date(zeit).getTime(), fix, wett, heim, gast, runde }));
 
   const WETTBEWERB = { BL: "Bundesliga", CL: "Champions League" };
-  // Sender & Schiedsrichter – von Hand nachtragen, sobald bekannt (Schlüssel = Spieldatum)
+  // Sender, Schiedsrichter & Stadionbesuche (stadion: true) – von Hand nachtragen, sobald bekannt (Schlüssel = Spieldatum)
   const DETAILS = {
     "09.12.2026": { tv: "DAZN", schiri: "Michael Oliver (England)" },
-    "12.12.2026": { tv: "Sky · Konferenz bei DAZN" }
+    "12.12.2026": { tv: "Sky", stadion: true },
+    "16.01.2027": { stadion: true },
+    "27.01.2027": { stadion: true }
   };
 
   // Ohne Eintrag: Sender nach der Rechteverteilung ableiten
@@ -173,6 +179,7 @@
     const d = DETAILS[tag(s.zeit)] || {};
     el("tv").textContent = d.tv || tvRegel(s);
     el("schiri").textContent = d.schiri || "noch nicht bekannt";
+    el("stadion").style.display = d.stadion ? "inline-block" : "none";
     el("hinweis").textContent = s.fix ? "" : `Die Anstoßzeit ist noch nicht festgelegt. Der Countdown rechnet vorläufig mit ${fmt(s.zeit, { hour: "2-digit", minute: "2-digit" })} Uhr.`;
   }
 
@@ -182,8 +189,9 @@
     el("liste").innerHTML = auswahl.map(s => {
       const gegner = s.heim === BVB ? `vs. ${s.gast}` : `bei ${s.heim}`;
       const zeit = s.fix ? fmt(s.zeit, { hour: "2-digit", minute: "2-digit" }) + " Uhr" : "Zeit offen";
+      const dabei = (DETAILS[tag(s.zeit)] || {}).stadion ? ' · <span class="dabei">🏟️ im Stadion</span>' : "";
       return `<li><span class="datum">${fmt(s.zeit, { weekday: "short", day: "2-digit", month: "2-digit" })}</span>`
-           + `<span>${gegner} · ${zeit}</span><span class="wett">${WETTBEWERB[s.wett]}</span></li>`;
+           + `<span>${gegner} · ${zeit}${dabei}</span><span class="wett">${WETTBEWERB[s.wett]}</span></li>`;
     }).join("");
     el("alle").style.display = kommend.length > 5 ? "block" : "none";
     el("alle").textContent = alleZeigen ? "Weniger anzeigen" : `Ganzen Spielplan zeigen (${kommend.length})`;
