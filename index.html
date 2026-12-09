@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spieltag! BVB – Inter Mailand</title>
+<title>BVB Spieltag-Countdown</title>
 <style>
   :root { --gelb:#FDE100; --schwarz:#0a0a0a; --grau:#1c1c1c; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -19,51 +19,65 @@
   }
   @keyframes zieh { to { transform:translate(170px,0); } }
   header { width:100%; background:var(--gelb); color:var(--schwarz); text-align:center; padding:14px 10px;
-    font-size:clamp(.8rem,2.4vw,1rem); letter-spacing:.35em; text-transform:uppercase; }
-  main { width:min(960px,92vw); text-align:center; padding:48px 0 32px; }
-  .hallo { font-size:clamp(2.4rem,8vw,5rem); line-height:1; text-transform:uppercase; }
+    font-size:clamp(.7rem,2.2vw,1rem); letter-spacing:.3em; text-transform:uppercase; }
+  main { width:min(960px,92vw); text-align:center; padding:44px 0 32px; }
+  .hallo { font-size:clamp(2.2rem,7.5vw,4.8rem); line-height:1; text-transform:uppercase; }
   .hallo span { display:block; color:#fff; font-size:.45em; letter-spacing:.2em; margin-top:12px; }
-  .badge { display:inline-block; margin:32px 0 20px; padding:8px 22px; border:3px solid var(--gelb);
-    border-radius:40px; letter-spacing:.25em; font-size:.85rem; animation:puls 1.6s ease-in-out infinite; }
+  .badge { display:inline-block; margin:30px 0 20px; padding:8px 22px; border:3px solid var(--gelb);
+    border-radius:40px; letter-spacing:.2em; font-size:.85rem; text-transform:uppercase; }
+  .badge.heute { animation:puls 1.6s ease-in-out infinite; }
   @keyframes puls { 50% { background:var(--gelb); color:var(--schwarz); } }
   .spiel { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px;
     background:var(--grau); border:3px solid var(--gelb); border-radius:18px; padding:28px 18px; }
-  .team { font-size:clamp(1.3rem,4.5vw,2.6rem); text-transform:uppercase; }
+  .team { font-size:clamp(1.2rem,4.2vw,2.5rem); text-transform:uppercase; }
   .team small { display:block; font-family:Arial,sans-serif; font-weight:400; font-size:.4em; color:#bbb; letter-spacing:.15em; margin-top:6px; }
   .vs { background:var(--gelb); color:var(--schwarz); border-radius:50%; width:64px; height:64px;
     display:grid; place-items:center; font-size:1.3rem; }
-  .infos { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 26px; margin:22px 0 40px;
+  .infos { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 26px; margin:22px 0 10px;
     font-family:Arial,sans-serif; font-weight:700; color:#fff; font-size:1rem; }
   .infos b { color:var(--gelb); }
+  .hinweis { font-family:Arial,sans-serif; font-size:.85rem; color:#bbb; min-height:1.2em; margin-bottom:30px; }
   .titel { letter-spacing:.3em; text-transform:uppercase; font-size:.9rem; margin-bottom:16px; color:#fff; }
   .countdown { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(8px,2vw,18px); }
   .feld { background:var(--gelb); color:var(--schwarz); border-radius:14px; padding:18px 4px 12px;
     box-shadow:0 0 0 4px var(--schwarz),0 0 0 7px var(--gelb); }
   .zahl { font-size:clamp(2.2rem,9vw,5rem); line-height:1; font-variant-numeric:tabular-nums; }
-  .einheit { font-family:Arial,sans-serif; font-weight:700; font-size:clamp(.65rem,1.8vw,.9rem); letter-spacing:.2em; text-transform:uppercase; margin-top:6px; }
+  .einheit { font-family:Arial,sans-serif; font-weight:700; font-size:clamp(.6rem,1.8vw,.9rem); letter-spacing:.2em; text-transform:uppercase; margin-top:6px; }
   .tick { animation:tick .35s ease-out; }
   @keyframes tick { from { transform:scale(1.12); } }
   .live { display:none; font-size:clamp(2rem,7vw,4rem); text-transform:uppercase; animation:puls 1s infinite; padding:18px; border-radius:14px; }
+  .plan { margin-top:48px; text-align:left; }
+  .plan h2 { text-align:center; letter-spacing:.3em; text-transform:uppercase; font-size:.9rem; color:#fff; margin-bottom:14px; }
+  .plan ol { list-style:none; display:grid; gap:8px; }
+  .plan li { display:grid; grid-template-columns:7.5em 1fr auto; gap:12px; align-items:center;
+    background:var(--grau); border-left:6px solid var(--gelb); border-radius:8px; padding:10px 14px;
+    font-family:Arial,sans-serif; color:#fff; font-size:.95rem; }
+  .plan li .datum { color:var(--gelb); font-weight:700; }
+  .plan li .wett { font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:#999; text-align:right; }
+  .alle { display:block; margin:14px auto 0; background:none; border:2px solid var(--gelb); color:var(--gelb);
+    font:inherit; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; padding:8px 18px; border-radius:30px; cursor:pointer; }
+  .alle:hover { background:var(--gelb); color:var(--schwarz); }
   footer { margin-top:auto; padding:24px 10px; font-family:Arial,sans-serif; font-size:.75rem; color:#888; text-align:center; }
+  @media (max-width:560px) { .plan li { grid-template-columns:1fr; gap:2px; } .plan li .wett { text-align:left; } }
   @media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; } }
 </style>
 </head>
 <body>
 <div class="streifen"></div>
-<header>Schwarz &amp; Gelb · Champions League · Mittwoch, 9. Dezember 2026</header>
+<header id="kopf">Schwarz &amp; Gelb · Saison 2026/27</header>
 <main>
-  <h1 class="hallo">Willkommen, Borussen!<span>Heute ist Spieltag</span></h1>
-  <div class="badge">Champions League · Ligaphase · 6. Spieltag</div>
+  <h1 class="hallo">Willkommen, Borussen!<span id="unterzeile">Das nächste Spiel</span></h1>
+  <div class="badge" id="badge"></div>
   <section class="spiel">
-    <div class="team">Borussia Dortmund<small>Heim</small></div>
+    <div class="team" id="heim"></div>
     <div class="vs">VS</div>
-    <div class="team">Inter Mailand<small>Gast</small></div>
+    <div class="team" id="gast"></div>
   </section>
   <div class="infos">
-    <div>Anpfiff: <b>21:00 Uhr</b></div>
-    <div>Ort: <b>Signal Iduna Park</b></div>
-    <div>Live: <b>DAZN</b></div>
+    <div>Anpfiff: <b id="anpfiff"></b></div>
+    <div>Ort: <b id="ort"></b></div>
   </div>
+  <p class="hinweis" id="hinweis"></p>
   <p class="titel" id="titel">Countdown bis zum Anpfiff</p>
   <div class="countdown" id="countdown">
     <div class="feld"><div class="zahl" id="t">0</div><div class="einheit">Tage</div></div>
@@ -72,22 +86,116 @@
     <div class="feld"><div class="zahl" id="s">00</div><div class="einheit">Sekunden</div></div>
   </div>
   <div class="live" id="live">Anpfiff! Auf geht's, Borussia!</div>
+
+  <section class="plan">
+    <h2>Die nächsten Spiele</h2>
+    <ol id="liste"></ol>
+    <button class="alle" id="alle">Ganzen Spielplan zeigen</button>
+  </section>
 </main>
-<footer>Inoffizielle Fanseite von Uli · keine Verbindung zu Borussia Dortmund · Anstoßzeit ohne Gewähr</footer>
+<footer>Inoffizielle Fanseite von Uli · keine Verbindung zu Borussia Dortmund · Spielplan nach kicker.de, Stand 9.12.2026 · alle Angaben ohne Gewähr</footer>
 <script>
-  const ANPFIFF = new Date("2026-12-09T21:00:00+01:00").getTime();
-  const ABPFIFF = ANPFIFF + 115 * 60 * 1000;
+  // Spielplan 2026/27 – Zeiten in deutscher Zeit. fix:false = Anstoßzeit noch nicht terminiert
+  const SPIELE = [
+    ["2026-12-09T21:00+01:00", true,  "CL",  "Borussia Dortmund", "Inter Mailand", "6. Spieltag"],
+    ["2026-12-12T15:30+01:00", true,  "BL",  "Borussia Dortmund", "FC Augsburg", "13. Spieltag"],
+    ["2026-12-19T18:30+01:00", true,  "BL",  "RB Leipzig", "Borussia Dortmund", "14. Spieltag"],
+    ["2027-01-08T20:30+01:00", true,  "BL",  "Borussia Dortmund", "1. FSV Mainz 05", "15. Spieltag"],
+    ["2027-01-12T20:30+01:00", true,  "BL",  "1. FC Köln", "Borussia Dortmund", "16. Spieltag"],
+    ["2027-01-16T15:30+01:00", true,  "BL",  "Borussia Dortmund", "SC Freiburg", "17. Spieltag"],
+    ["2027-01-19T21:00+01:00", true,  "CL",  "Aston Villa", "Borussia Dortmund", "7. Spieltag"],
+    ["2027-01-23T18:30+01:00", true,  "BL",  "Hamburger SV", "Borussia Dortmund", "18. Spieltag"],
+    ["2027-01-27T21:00+01:00", true,  "CL",  "Borussia Dortmund", "AEK Athen", "8. Spieltag"],
+    ["2027-01-30T15:30+01:00", false, "BL",  "Borussia Dortmund", "TSG Hoffenheim", "19. Spieltag"],
+    ["2027-02-06T15:30+01:00", false, "BL",  "SC Paderborn 07", "Borussia Dortmund", "20. Spieltag"],
+    ["2027-02-13T15:30+01:00", false, "BL",  "Borussia Dortmund", "VfB Stuttgart", "21. Spieltag"],
+    ["2027-02-20T15:30+01:00", false, "BL",  "Werder Bremen", "Borussia Dortmund", "22. Spieltag"],
+    ["2027-02-27T15:30+01:00", false, "BL",  "Borussia Dortmund", "1. FC Union Berlin", "23. Spieltag"],
+    ["2027-03-03T20:30+01:00", false, "BL",  "Eintracht Frankfurt", "Borussia Dortmund", "24. Spieltag"],
+    ["2027-03-06T15:30+01:00", false, "BL",  "Borussia Dortmund", "FC Bayern München", "25. Spieltag"],
+    ["2027-03-13T15:30+01:00", false, "BL",  "SV Elversberg", "Borussia Dortmund", "26. Spieltag"],
+    ["2027-03-20T15:30+01:00", false, "BL",  "Borussia Dortmund", "Bor. Mönchengladbach", "27. Spieltag"],
+    ["2027-04-03T15:30+02:00", false, "BL",  "Bayer 04 Leverkusen", "Borussia Dortmund", "28. Spieltag"],
+    ["2027-04-10T15:30+02:00", false, "BL",  "Borussia Dortmund", "FC Schalke 04", "29. Spieltag"],
+    ["2027-04-17T15:30+02:00", false, "BL",  "FC Augsburg", "Borussia Dortmund", "30. Spieltag"],
+    ["2027-04-24T15:30+02:00", false, "BL",  "Borussia Dortmund", "RB Leipzig", "31. Spieltag"],
+    ["2027-05-08T15:30+02:00", false, "BL",  "1. FSV Mainz 05", "Borussia Dortmund", "32. Spieltag"],
+    ["2027-05-15T15:30+02:00", false, "BL",  "Borussia Dortmund", "1. FC Köln", "33. Spieltag"],
+    ["2027-05-22T15:30+02:00", true,  "BL",  "SC Freiburg", "Borussia Dortmund", "34. Spieltag"]
+  ].map(([zeit, fix, wett, heim, gast, runde]) => ({ zeit: new Date(zeit).getTime(), fix, wett, heim, gast, runde }));
+
+  const WETTBEWERB = { BL: "Bundesliga", CL: "Champions League" };
+  const SPIELDAUER = 115 * 60 * 1000;
+  const BVB = "Borussia Dortmund";
+  const TZ = "Europe/Berlin";
   const el = id => document.getElementById(id);
+  const fmt = (ms, opt) => new Intl.DateTimeFormat("de-DE", { timeZone: TZ, ...opt }).format(ms);
+  const tag = ms => fmt(ms, { year: "numeric", month: "2-digit", day: "2-digit" });
+
+  let alleZeigen = false;
+  let aktuell = null;
+
+  function naechstesSpiel(jetzt) {
+    return SPIELE.find(s => s.zeit + SPIELDAUER > jetzt) || null;
+  }
+
+  function zeigeSpiel(s, jetzt) {
+    const heute = tag(s.zeit) === tag(jetzt);
+    const morgen = tag(s.zeit) === tag(jetzt + 86400000);
+    const tage = Math.round((new Date(tag(s.zeit).split(".").reverse().join("-")) - new Date(tag(jetzt).split(".").reverse().join("-"))) / 86400000);
+    el("unterzeile").textContent = heute ? "Heute ist Spieltag" : morgen ? "Morgen ist Spieltag" : `Noch ${tage} Tage bis zum nächsten Spiel`;
+    el("kopf").textContent = `Schwarz & Gelb · ${WETTBEWERB[s.wett]} · ${fmt(s.zeit, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`;
+    el("badge").textContent = `${WETTBEWERB[s.wett]} · ${s.runde}`;
+    el("badge").classList.toggle("heute", heute);
+    const heimspiel = s.heim === BVB;
+    el("heim").innerHTML = `${s.heim}<small>Heim</small>`;
+    el("gast").innerHTML = `${s.gast}<small>Gast</small>`;
+    el("anpfiff").textContent = s.fix ? `${fmt(s.zeit, { weekday: "short", day: "2-digit", month: "2-digit" })}, ${fmt(s.zeit, { hour: "2-digit", minute: "2-digit" })} Uhr` : `${fmt(s.zeit, { weekday: "short", day: "2-digit", month: "2-digit" })}, Uhrzeit offen`;
+    el("ort").textContent = heimspiel ? "Signal Iduna Park" : `Auswärts bei ${s.heim}`;
+    el("hinweis").textContent = s.fix ? "" : `Die Anstoßzeit ist noch nicht festgelegt. Der Countdown rechnet vorläufig mit ${fmt(s.zeit, { hour: "2-digit", minute: "2-digit" })} Uhr.`;
+  }
+
+  function zeigeListe(jetzt) {
+    const kommend = SPIELE.filter(s => s.zeit + SPIELDAUER > jetzt);
+    const auswahl = alleZeigen ? kommend : kommend.slice(0, 5);
+    el("liste").innerHTML = auswahl.map(s => {
+      const gegner = s.heim === BVB ? `vs. ${s.gast}` : `bei ${s.heim}`;
+      const zeit = s.fix ? fmt(s.zeit, { hour: "2-digit", minute: "2-digit" }) + " Uhr" : "Zeit offen";
+      return `<li><span class="datum">${fmt(s.zeit, { weekday: "short", day: "2-digit", month: "2-digit" })}</span>`
+           + `<span>${gegner} · ${zeit}</span><span class="wett">${WETTBEWERB[s.wett]}</span></li>`;
+    }).join("");
+    el("alle").style.display = kommend.length > 5 ? "block" : "none";
+    el("alle").textContent = alleZeigen ? "Weniger anzeigen" : `Ganzen Spielplan zeigen (${kommend.length})`;
+  }
+
+  el("alle").addEventListener("click", () => { alleZeigen = !alleZeigen; zeigeListe(Date.now()); });
+
   const setze = (id, wert) => { const e = el(id); if (e.textContent !== wert) { e.textContent = wert; e.classList.remove("tick"); void e.offsetWidth; e.classList.add("tick"); } };
+
   function update() {
-    const jetzt = Date.now(), diff = ANPFIFF - jetzt;
+    const jetzt = Date.now();
+    const s = naechstesSpiel(jetzt);
+    if (s !== aktuell) {
+      aktuell = s;
+      zeigeListe(jetzt);
+      if (!s) {
+        el("unterzeile").textContent = "Saison beendet – bis zur nächsten!";
+        document.querySelectorAll(".badge,.spiel,.infos,.hinweis,.titel,.countdown,.plan").forEach(x => x.style.display = "none");
+        return;
+      }
+      zeigeSpiel(s, jetzt);
+    }
+    if (!s) return;
+    const diff = s.zeit - jetzt;
     if (diff <= 0) {
       el("countdown").style.display = "none";
       el("live").style.display = "block";
-      if (jetzt > ABPFIFF) { el("titel").textContent = "Abpfiff"; el("live").textContent = "Danke fürs Mitfiebern!"; el("live").style.animation = "none"; }
-      else { el("titel").textContent = "Das Spiel läuft"; }
+      el("titel").textContent = "Das Spiel läuft";
       return;
     }
+    el("countdown").style.display = "";
+    el("live").style.display = "none";
+    el("titel").textContent = "Countdown bis zum Anpfiff";
     const sek = Math.floor(diff / 1000);
     setze("t", String(Math.floor(sek / 86400)));
     setze("h", String(Math.floor(sek % 86400 / 3600)).padStart(2, "0"));
