@@ -60,6 +60,11 @@
   .stadion { display:none; margin:4px auto 0; padding:8px 20px; border-radius:30px; background:var(--gelb); color:var(--schwarz);
     font-size:.85rem; letter-spacing:.15em; text-transform:uppercase; }
   .plan li .dabei { color:var(--gelb); font-weight:700; }
+  .hymne { display:flex; align-items:center; gap:8px; margin:22px auto 0; background:var(--gelb); color:var(--schwarz);
+    border:none; font:inherit; font-size:.85rem; letter-spacing:.15em; text-transform:uppercase; padding:10px 22px;
+    border-radius:30px; cursor:pointer; box-shadow:0 0 0 3px var(--schwarz),0 0 0 6px var(--gelb); }
+  .hymne:hover { filter:brightness(1.08); }
+  .hymne.laeuft { background:var(--schwarz); color:var(--gelb); box-shadow:0 0 0 3px var(--gelb); }
   footer { margin-top:auto; padding:24px 10px; font-family:Arial,sans-serif; font-size:.75rem; color:#888; text-align:center; }
   @media (max-width:560px) { .plan li { grid-template-columns:1fr; gap:2px; } .plan li .wett { text-align:left; } }
   @media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; } }
@@ -70,6 +75,8 @@
 <header id="kopf">Schwarz &amp; Gelb · Saison 2026/27</header>
 <main>
   <h1 class="hallo">Willkommen, Borussen!<span id="unterzeile">Das nächste Spiel</span></h1>
+  <button class="hymne" id="hymneBtn" type="button" aria-pressed="false">🔊 Hymne abspielen</button>
+  <audio id="hymne" src="hymne.mp3" preload="auto"></audio>
   <div class="badge" id="badge"></div>
   <section class="spiel">
     <div class="team" id="heim"></div>
@@ -232,6 +239,31 @@
     setze("s", String(sek % 60).padStart(2, "0"));
   }
   update(); setInterval(update, 1000);
+
+  // Hymne: versucht beim Aufruf zu starten. Blockiert der Browser das (Autoplay mit Ton),
+  // startet sie beim ersten Klick/Tippen irgendwo auf der Seite. Der Button schaltet an/aus.
+  const hymne = el("hymne"), hymneBtn = el("hymneBtn");
+  let hymneAus = false;
+  const zeigeHymne = () => {
+    const an = !hymne.paused;
+    hymneBtn.textContent = an ? "🔇 Hymne stoppen" : "🔊 Hymne abspielen";
+    hymneBtn.classList.toggle("laeuft", an);
+    hymneBtn.setAttribute("aria-pressed", String(an));
+  };
+  ["play", "pause", "ended"].forEach(e => hymne.addEventListener(e, zeigeHymne));
+  const starteHymne = () => hymne.play().catch(() => {});
+  hymneBtn.addEventListener("click", () => {
+    if (hymne.paused) { hymneAus = false; starteHymne(); } else { hymneAus = true; hymne.pause(); }
+  });
+  const AKTIONEN = ["click", "touchend", "keydown"];
+  const loese = () => AKTIONEN.forEach(t => document.removeEventListener(t, ersteAktion, true));
+  const ersteAktion = (e) => {
+    if (e.target.closest && e.target.closest("#hymneBtn")) { loese(); return; }
+    if (!hymne.paused || hymneAus) { loese(); return; }
+    hymne.play().then(loese).catch(() => {});
+  };
+  AKTIONEN.forEach(t => document.addEventListener(t, ersteAktion, true));
+  hymne.play().then(loese).catch(() => {});
 </script>
 </body>
 </html>
